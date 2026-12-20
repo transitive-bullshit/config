@@ -127,6 +127,11 @@ function check({ name, entry, code, options }) {
     "import { answer } from '../tests/helper'\n\nexport const value = answer"
 
   write('src/example.test.ts', testImport)
+  write('scripts/test-restart.ts', testImport)
+
+  const configImport = testImport.replace('../tests/', './tests/')
+  write('playwright.config.ts', configImport)
+  write('playwright.analytics.config.ts', configImport)
   write('.agents/ignored.ts', 'Promise.resolve("ignored");')
   run(cwd, 'tsc', [])
   run(cwd, 'oxlint', ['--deny-warnings'])
@@ -156,6 +161,8 @@ function check({ name, entry, code, options }) {
 
   write('src/reflection.ts', "export const value = Reflect.get({}, 'id')")
   write(entry, testImport)
+  write('scripts/build.ts', testImport)
+  write('src/test-restart.ts', testImport)
 
   write(
     'src/helper.js',
@@ -184,6 +191,8 @@ function check({ name, entry, code, options }) {
     [
       ...(preset === 'react' ? ['src/List.tsx: error react(jsx-key)'] : []),
       'src/helper.js: error eslint(no-restricted-imports)',
+      'scripts/build.ts: error eslint(no-restricted-imports)',
+      'src/test-restart.ts: error eslint(no-restricted-imports)',
       `${entry}: error eslint(no-restricted-imports)`,
       'src/barrel.ts: error import(export)',
       'src/reflection.ts: error anti-slop(no-reflect-get)',
