@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 
+import cloudflare from '@cloudflare/oxlint-config'
 import { defineConfig } from 'oxlint'
 
 import { agentIgnores } from './agent-ignores.ts'
@@ -14,24 +15,20 @@ const paddingPlugin = join(
 
 export default defineConfig({
   $schema: './node_modules/oxlint/configuration_schema.json',
-  plugins: ['typescript', 'unicorn', 'oxc', 'import', 'react', 'vitest'],
-  jsPlugins: [
-    '@fisch0920/oxlint-plugin-anti-slop',
-    { name: 'padding', specifier: paddingPlugin }
-  ],
-  env: {
-    builtin: true
-  },
+  extends: [cloudflare],
+  jsPlugins: [{ name: 'padding', specifier: paddingPlugin }],
+  env: cloudflare.env,
   categories: {
     correctness: 'error'
   },
   options: {
-    typeAware: true
+    typeAware: true,
+    typeCheck: false
   },
   ignorePatterns: [
     '**/pnpm-workspace.yaml',
     ...agentIgnores,
-    '**/node_modules/**',
+    ...cloudflare.ignorePatterns,
     '**/build/**',
     '**/dist/**',
     '**/.next/**',
@@ -43,6 +40,21 @@ export default defineConfig({
     '**/coverage/**'
   ],
   rules: {
+    // Allow guard clauses, T[] and mixed value/type imports.
+    curly: 'off',
+    'typescript/array-type': 'off',
+    'import/consistent-type-specifier-style': 'off',
+    'import/no-namespace': 'off',
+    'no-console': 'off',
+    eqeqeq: ['error', 'always', { null: 'ignore' }],
+    'quality/no-array-filter-map': 'off',
+    'jsx-a11y/prefer-tag-over-role': 'off',
+    '@nkzw/no-instanceof': 'off',
+
+    // These autofixes can change the inferred types of existing code.
+    'typescript/no-unnecessary-type-assertion': 'off',
+    'unicorn/prefer-set-has': 'off',
+
     // general rules
     'no-array-constructor': 'error',
     'no-new-func': 'error',
@@ -54,6 +66,8 @@ export default defineConfig({
     'no-constant-condition': 'off',
 
     // typescript rules
+    'typescript/no-non-null-assertion': 'off',
+    'typescript/no-unsafe-type-assertion': 'off',
     'typescript/ban-ts-comment': 'error',
     'typescript/no-duplicate-enum-values': 'error',
     'typescript/no-empty-object-type': 'error',
@@ -84,6 +98,15 @@ export default defineConfig({
     'vitest/no-focused-tests': 'error',
     'vitest/require-to-throw-message': 'off',
 
+    // Keep syntax preferences out of automatic fixes.
+    'unicorn/consistent-function-scoping': 'off',
+    'unicorn/numeric-separators-style': 'off',
+    'unicorn/prefer-at': 'off',
+    'unicorn/prefer-import-meta-properties': 'off',
+    'unicorn/prefer-single-call': 'off',
+    'unicorn/prefer-string-raw': 'off',
+    'unicorn/prefer-string-replace-all': 'off',
+
     // unicorn rules
     'unicorn/catch-error-name': [
       'error',
@@ -93,15 +116,10 @@ export default defineConfig({
     ],
     'unicorn/switch-case-braces': ['error', 'avoid'],
 
-    // anti-slop rules
-    'anti-slop/no-conditional-empty-object-spread': 'error',
-    'anti-slop/no-module-mocking': 'error',
-    'anti-slop/no-object-parameters': 'error',
-    'anti-slop/no-reflect-apply': 'error',
-    'anti-slop/no-reflect-get': 'error',
-    'anti-slop/no-shape-in-symbol-names': 'error',
-    'anti-slop/no-unknown-type-aliases': 'error',
-    'anti-slop/no-widen-then-assert': 'error',
+    // Keep permissive types at external data boundaries.
+    'quality/no-chained-type-assertions': 'off',
+    'quality/no-unknown-returns': 'off',
+    'quality/no-unsafe-dictionary-type': 'off',
 
     // padding rules
     'padding/around-multiline-statements': 'error',
@@ -147,14 +165,11 @@ export default defineConfig({
       rules: {
         'no-restricted-imports': 'off',
         'typescript/ban-ts-comment': 'off',
-        'anti-slop/no-module-mocking': 'off',
-        'anti-slop/no-conditional-empty-object-spread': 'off',
-        'anti-slop/no-object-parameters': 'off',
-        'anti-slop/no-reflect-apply': 'off',
-        'anti-slop/no-reflect-get': 'off',
-        'anti-slop/no-shape-in-symbol-names': 'off',
-        'anti-slop/no-unknown-type-aliases': 'off',
-        'anti-slop/no-widen-then-assert': 'off'
+        'quality/no-conditional-empty-object-spread': 'off',
+        'quality/no-reflect-apply': 'off',
+        'quality/no-reflect-get': 'off',
+        'quality/no-unknown-type-aliases': 'off',
+        'quality/no-widen-then-assert': 'off'
       }
     }
   ]
