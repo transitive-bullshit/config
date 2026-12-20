@@ -135,6 +135,13 @@ export default defineConfig({
       }
     },
     {
+      // Test runners can import helpers while retaining the other source rules.
+      files: ['**/playwright*.config.ts', '**/scripts/test-*.ts'],
+      rules: {
+        'no-restricted-imports': 'off'
+      }
+    },
+    {
       // test files
       files: ['**/tests/**', '**/__tests__/**/*', '**/*.test.*', '**/*.spec.*'],
       rules: {

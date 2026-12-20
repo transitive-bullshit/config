@@ -42,7 +42,7 @@ pnpm exec oxfmt --check && pnpm exec oxlint && pnpm exec tsc --noEmit
 
 ## Upgrading to v3
 
-Update all four peer tools together. Oxlint uses `oxlint-tsgolint` for type-aware rules. Source files now reject imports from tests, and duplicate exports fail linting. If you customize Oxlint, spread the shared config to preserve its ignore patterns.
+Update all four peer tools together. Oxlint uses `oxlint-tsgolint` for type-aware rules. Duplicate exports and imports from tests now fail linting. Test files, `playwright*.config.ts` and `scripts/test-*.ts` can still import test helpers. If you customize Oxlint, spread the shared config to preserve its ignore patterns.
 
 ## License
 
