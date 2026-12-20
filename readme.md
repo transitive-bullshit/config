@@ -9,48 +9,40 @@
   <a href="https://github.com/transitive-bullshit/config/actions/workflows/test.yml"><img alt="Build Status" src="https://github.com/transitive-bullshit/config/actions/workflows/test.yml/badge.svg" /></a>
 </p>
 
-## Usage
+## Setup
 
-### 1. Add Dependency
+Use Node 24 or newer. Install the shared config and its tools together.
 
-Install `@fisch0920/config` and the peer tools you use as dev dependencies (`oxfmt`, `oxlint`, `typescript`).
-
-### 2. Configure Oxfmt for code formatting
-
-Create an `oxfmt.config.ts` file in the root of the project:
+```sh
+pnpm add -D @fisch0920/config oxfmt oxlint oxlint-tsgolint typescript @types/node
+```
 
 ```ts
+// oxfmt.config.ts
 export { default } from '@fisch0920/config/oxfmt'
 ```
 
-### 3. Configure Oxlint for code linting
-
-Create an `oxlint.config.ts` file in the root of the project:
-
 ```ts
+// oxlint.config.ts
 export { default } from '@fisch0920/config/oxlint'
 ```
 
-### 4. Configure TypeScript
-
-Create a `tsconfig.json` file in the root that extends `@fisch0920/config/tsconfig-node` or `@fisch0920/config/tsconfig-react`. You will still need to specify `includes` and any `compilerOptions` you may want to add or override.
-
-```jsonc
+```json
 {
   "extends": "@fisch0920/config/tsconfig-node",
-  "include": ["*.config.ts", "src"],
-  "exclude": ["node_modules"]
+  "include": ["*.config.ts", "src"]
 }
 ```
 
-### 5. Add TypeScript Reset
+Use `tsconfig-react` for React projects. Keep framework-specific options in your local `tsconfig.json`. For optional [ts-reset](https://www.totaltypescript.com/ts-reset) globals, add `import '@fisch0920/config/ts-reset'` to an included `.d.ts` file.
 
-This is just a convenient export of [`@total-typescript/ts-reset`](https://www.totaltypescript.com/ts-reset).
-
-```ts
-// reset.d.ts
-import '@fisch0920/config/ts-reset'
+```sh
+pnpm exec oxfmt --check && pnpm exec oxlint && pnpm exec tsc --noEmit
 ```
+
+## Upgrading to v3
+
+Update all four peer tools together. Oxlint uses `oxlint-tsgolint` for type-aware rules. Source files now reject imports from tests, and duplicate exports fail linting. If you customize Oxlint, spread the shared config to preserve its ignore patterns.
 
 ## License
 

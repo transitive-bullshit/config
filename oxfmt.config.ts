@@ -1,19 +1,9 @@
 import { defineConfig } from 'oxfmt'
 
+import { agentIgnores } from './agent-ignores.ts'
+
 export default defineConfig({
-  ignorePatterns: [
-    '.agent/**',
-    '.agents/**',
-    '.claude/**',
-    '.codex/**',
-    '.continue/**',
-    '.cursor/**',
-    '.gemini/**',
-    '.opencode/**',
-    '.pi/**',
-    '.roo/**',
-    '.windsurf/**'
-  ],
+  ignorePatterns: agentIgnores,
   singleQuote: true,
   jsxSingleQuote: true,
   semi: false,

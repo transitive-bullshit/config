@@ -2,6 +2,8 @@ import { join } from 'node:path'
 
 import { defineConfig } from 'oxlint'
 
+import { agentIgnores } from './agent-ignores.ts'
+
 // Local padding rules. The plugin sits next to this config both in source
 // (`oxlint-plugin/index.ts`) and once bundled (`build/oxlint-plugin/index.mjs`).
 const paddingPlugin = join(
@@ -12,7 +14,7 @@ const paddingPlugin = join(
 
 export default defineConfig({
   $schema: './node_modules/oxlint/configuration_schema.json',
-  plugins: ['typescript', 'unicorn', 'oxc', 'react', 'vitest'],
+  plugins: ['typescript', 'unicorn', 'oxc', 'import', 'react', 'vitest'],
   jsPlugins: [
     '@fisch0920/oxlint-plugin-anti-slop',
     { name: 'padding', specifier: paddingPlugin }
@@ -24,22 +26,11 @@ export default defineConfig({
     correctness: 'error'
   },
   options: {
-    // TODO: enable this conditionally only if `oxlint-tsgolint` is found
     typeAware: true
   },
   ignorePatterns: [
     '**/pnpm-workspace.yaml',
-    '.agent/**',
-    '.agents/**',
-    '.claude/**',
-    '.codex/**',
-    '.continue/**',
-    '.cursor/**',
-    '.gemini/**',
-    '.opencode/**',
-    '.pi/**',
-    '.roo/**',
-    '.windsurf/**',
+    ...agentIgnores,
     '**/node_modules/**',
     '**/build/**',
     '**/dist/**',
@@ -56,6 +47,9 @@ export default defineConfig({
     'no-array-constructor': 'error',
     'no-new-func': 'error',
     'no-template-curly-in-string': 'error',
+    // Only check exports. Import resolution depends on the consumer's bundler.
+    'import/default': 'off',
+    'import/namespace': 'off',
     'import/export': 'error',
     'no-constant-condition': 'off',
 
@@ -63,7 +57,6 @@ export default defineConfig({
     'typescript/ban-ts-comment': 'error',
     'typescript/no-duplicate-enum-values': 'error',
     'typescript/no-empty-object-type': 'error',
-    // 'typescript/no-explicit-any': 'error',
     'typescript/no-extra-non-null-assertion': 'error',
     'typescript/no-misused-new': 'error',
     'typescript/no-namespace': 'error',
@@ -81,9 +74,7 @@ export default defineConfig({
     'typescript/ban-tslint-comment': 'error',
     'typescript/class-literal-property-style': 'error',
     'typescript/consistent-generic-constructors': 'error',
-    'typescript/consistent-indexed-object-style': 'off',
     'typescript/consistent-type-assertions': 'error',
-    // 'typescript/consistent-type-definitions': 'error',
     'typescript/no-confusing-non-null-assertion': 'error',
     'typescript/no-inferrable-types': 'error',
     'typescript/prefer-for-of': 'error',
@@ -101,32 +92,8 @@ export default defineConfig({
       }
     ],
     'unicorn/switch-case-braces': ['error', 'avoid'],
-    'unicorn/no-zero-fractions': 'off',
-    'unicorn/no-await-expression-member': 'off',
-    'unicorn/no-negated-condition': 'off',
-    'unicorn/prefer-spread': 'off',
-    'unicorn/no-lonely-if': 'off',
-    'unicorn/explicit-length-check': 'off',
-    'unicorn/no-null': 'off',
-    'unicorn/no-useless-undefined': 'off',
-    'unicorn/no-nested-ternary': 'off',
-    'unicorn/prefer-query-selector': 'off',
-    'unicorn/no-array-callback-reference': 'off',
-    'unicorn/prefer-ternary': 'off',
-    'unicorn/prefer-string-raw': 'off',
-    'unicorn/prefer-type-error': 'off',
-    'unicorn/prefer-single-call': 'off',
-    'unicorn/import-style': 'off',
-    'unicorn/no-array-reduce': 'off',
 
     // anti-slop rules
-    'anti-slop/no-runtime-typeof': 'off',
-    'anti-slop/require-safety-comment-for-type-assertion': 'off',
-    'anti-slop/no-unknown-parameters': 'off',
-    'anti-slop/no-unsafe-dictionary-type': 'off',
-    'anti-slop/no-chained-type-assertions': 'off', // TODO: re-enable this in the future
-    'anti-slop/no-unknown-returns': 'off',
-    'anti-slop/no-known-value-widening': 'off',
     'anti-slop/no-conditional-empty-object-spread': 'error',
     'anti-slop/no-module-mocking': 'error',
     'anti-slop/no-object-parameters': 'error',
@@ -145,8 +112,7 @@ export default defineConfig({
   overrides: [
     {
       // source files
-      files: ['**/*.ts?(x)', '**/*.js?(x)'],
-      plugins: ['react'],
+      files: ['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'],
       rules: {
         'no-restricted-imports': [
           'error',
@@ -156,6 +122,8 @@ export default defineConfig({
                 group: [
                   '**/tests/**',
                   '**/__tests__/**/*',
+                  '**/*.test',
+                  '**/*.spec',
                   '**/*.test.*',
                   '**/*.spec.*'
                 ],
@@ -170,12 +138,10 @@ export default defineConfig({
       // test files
       files: ['**/tests/**', '**/__tests__/**/*', '**/*.test.*', '**/*.spec.*'],
       rules: {
-        // relax rules for test files
-        'typescript/no-explicit-any': 'off',
+        'no-restricted-imports': 'off',
         'typescript/ban-ts-comment': 'off',
         'anti-slop/no-module-mocking': 'off',
         'anti-slop/no-conditional-empty-object-spread': 'off',
-        'anti-slop/no-known-value-widening': 'off',
         'anti-slop/no-object-parameters': 'off',
         'anti-slop/no-reflect-apply': 'off',
         'anti-slop/no-reflect-get': 'off',
