@@ -107,7 +107,7 @@ function check({ name, entry, code, options }) {
   write(
     'oxlint.config.ts',
     name === 'next'
-      ? "import base from '@fisch0920/config/oxlint'\n\nexport default { extends: [base], ignorePatterns: base.ignorePatterns }"
+      ? "import base from '@fisch0920/config/oxlint'\n\nexport default {\n  extends: [base],\n  env: base.env,\n  ignorePatterns: base.ignorePatterns\n}"
       : "export { default } from '@fisch0920/config/oxlint'"
   )
 
@@ -127,7 +127,32 @@ function check({ name, entry, code, options }) {
     "import { answer } from '../tests/helper'\n\nexport const value = answer"
 
   write('src/example.test.ts', testImport)
+  write('src/reflect.test.ts', "export const id = Reflect.get({}, 'id')")
+
+  write(
+    'src/guards.ts',
+    `import { answer, type Answer } from '../lib/answer'
+
+export function lookup(values: Answer[]): unknown {
+  if (values[0] == null) return answer
+
+  return values[0]
+}
+
+export function first(input: unknown) {
+  const values = input as Answer[]
+
+  return values[0]!
+}`
+  )
+
+  write(
+    'lib/answer.ts',
+    'export type Answer = number\n\nexport const answer = 42'
+  )
+
   write('scripts/test-restart.ts', testImport)
+  write('scripts/cli.mjs', 'console.log(process.argv.length)')
 
   const configImport = testImport.replace('../tests/', './tests/')
   write('playwright.config.ts', configImport)
@@ -195,7 +220,8 @@ function check({ name, entry, code, options }) {
       'src/test-restart.ts: error eslint(no-restricted-imports)',
       `${entry}: error eslint(no-restricted-imports)`,
       'src/barrel.ts: error import(export)',
-      'src/reflection.ts: error anti-slop(no-reflect-get)',
+      'src/reflection.ts: error quality(no-reflect-get)',
+      'src/reflection.ts: error typescript(no-unsafe-assignment)',
       'src/async.ts: error typescript(no-floating-promises)',
       'src/padding.ts: error padding(between-functions)'
     ].sort()

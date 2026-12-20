@@ -38,7 +38,7 @@
     "release": "release-it --only-version --github.release --github.autoGenerate"
   },
   "dependencies": {
-    "@fisch0920/oxlint-plugin-anti-slop": "^0.2.1",
+    "@cloudflare/oxlint-config": "^0.3.0",
     "@oxlint/plugins": "^1.98.0",
     "@total-typescript/ts-reset": "^0.6.1"
   },
@@ -50,17 +50,17 @@
     "npm-run-all2": "^9.1.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
-    "oxlint-tsgolint": "^7.1.2000",
     "release-it": "^21.3.0",
     "simple-git-hooks": "^2.14.0",
     "tsdown": "^0.23.11",
+    "tsrs": "^7.1.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "oxfmt": ">=0.83.0",
     "oxlint": ">=1.98.0",
-    "oxlint-tsgolint": ">=7.1.2000",
+    "tsrs": ">=7.1.0",
     "typescript": ">=7.1.2"
   },
   "simple-git-hooks": {
@@ -73,7 +73,7 @@
     ]
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^22.18.0 || >=24.0.0"
   },
   "packageManager": "pnpm@12.30.1"
 }

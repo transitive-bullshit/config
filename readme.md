@@ -14,7 +14,7 @@
 Use Node 24 or newer. Install the shared config and its tools together.
 
 ```sh
-pnpm add -D @fisch0920/config oxfmt oxlint oxlint-tsgolint typescript @types/node
+pnpm add -D @fisch0920/config oxfmt oxlint tsrs typescript @types/node
 ```
 
 ```ts
@@ -42,7 +42,9 @@ pnpm exec oxfmt --check && pnpm exec oxlint && pnpm exec tsc --noEmit
 
 ## Upgrading to v3
 
-Update all four peer tools together. Oxlint uses `oxlint-tsgolint` for type-aware rules. Duplicate exports and imports from tests now fail linting. Test files, `playwright*.config.ts` and `scripts/test-*.ts` can still import test helpers. If you customize Oxlint, spread the shared config to preserve its ignore patterns.
+Replace `oxlint-tsgolint` with `tsrs` and update the other peer tools together. Oxlint extends [Cloudflare's preset](https://github.com/cloudflare/oxlint-config) and uses `tsrs` for type-aware rules. Run `tsc` separately for compiler diagnostics.
+
+Duplicate exports and imports from tests now fail linting. Test files, `playwright*.config.ts` and `scripts/test-*.ts` can still import test helpers. If you use `extends: [config]`, also set `env: config.env` and `ignorePatterns: config.ignorePatterns` on the root config.
 
 ## License
 
