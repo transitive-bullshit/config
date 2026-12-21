@@ -74,6 +74,11 @@ export default defineConfig({
     'typescript/no-empty-object-type': 'error',
     'typescript/no-extra-non-null-assertion': 'error',
     'typescript/no-misused-new': 'error',
+    // JSX handlers can be async; keep void-return checks for other callbacks.
+    'typescript/no-misused-promises': [
+      'error',
+      { checksVoidReturn: { attributes: false } }
+    ],
     'typescript/no-namespace': 'error',
     'typescript/no-non-null-asserted-optional-chain': 'error',
     'typescript/no-require-imports': 'error',

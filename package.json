@@ -15,7 +15,6 @@
   "exports": {
     "./oxfmt": "./build/oxfmt.config.mjs",
     "./oxlint": "./build/oxlint.config.mjs",
-    "./oxlint-async-jsx": "./build/oxlint-async-jsx.config.mjs",
     "./tsconfig-node": "./tsconfig.node.json",
     "./tsconfig-react": "./tsconfig.react.json",
     "./ts-reset": "./ts-reset.d.ts",

@@ -230,8 +230,8 @@ export function first(input: unknown) {
   console.log(`✓ ${name} consumer`)
 }
 
-function checkAsyncJsx() {
-  const cwd = join(root, 'async-jsx')
+function checkLintDefaults() {
+  const cwd = join(root, 'lint-defaults')
   mkdirSync(cwd)
 
   const write = (file, contents) =>
@@ -292,36 +292,22 @@ export const value = 42`
     item.code === 'typescript(no-misused-promises)' && item.severity === 'error'
 
   write(configFile, "export { default } from '@fisch0920/config/oxlint'")
-  assert.ok(lint(['button.tsx'], 1).some(misuse))
-  assert.deepEqual(lint(['serialization.ts'], 0), [])
-
-  write(
-    configFile,
-    `import base from '@fisch0920/config/oxlint'
-import asyncJsx from '@fisch0920/config/oxlint-async-jsx'
-
-export default {
-  extends: [base, asyncJsx],
-  env: base.env,
-  ignorePatterns: base.ignorePatterns
-}`
-  )
-
   assert.deepEqual(lint(['button.tsx'], 0), [])
   assert.ok(lint(['callback.ts'], 1).some(misuse))
+  assert.deepEqual(lint(['serialization.ts'], 0), [])
 
   const warnings = lint(['unused.ts'], 0)
   assert.equal(warnings.length, 1)
   assert.equal(warnings[0].severity, 'warning')
   assert.match(warnings[0].message, /unused.*disable/i)
 
-  console.log('✓ async JSX opt-in consumer')
+  console.log('✓ shared lint defaults consumer')
 }
 
 try {
   install()
   for (const fixture of fixtures) check(fixture)
-  checkAsyncJsx()
+  checkLintDefaults()
 } finally {
   rmSync(root, { recursive: true, force: true })
 }

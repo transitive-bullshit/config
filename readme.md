@@ -40,22 +40,11 @@ Use `tsconfig-react` for React projects. Keep framework-specific options in your
 pnpm exec oxfmt --check && pnpm exec oxlint && pnpm exec tsc --noEmit
 ```
 
-### Allow async JSX handlers (opt-in)
+### Async JSX handlers
 
-The default flags unused disable comments as warnings and leaves explicit JSON serialization round trips alone. To let async handlers pass directly to JSX attributes, extend the opt-in after the shared preset:
+The shared preset allows async JSX handlers by default. Handle rejected promises inside the handler: React does not await it. Oxlint still checks promise-returning callbacks passed to non-JSX APIs such as `forEach`.
 
-```ts
-import base from '@fisch0920/config/oxlint'
-import asyncJsx from '@fisch0920/config/oxlint-async-jsx'
-
-export default {
-  extends: [base, asyncJsx],
-  env: base.env,
-  ignorePatterns: base.ignorePatterns
-}
-```
-
-Only the void-return check for JSX attributes is relaxed. The rule still checks non-JSX callbacks, and the app remains responsible for handling rejection in an async handler.
+Unused lint-disable comments are warnings, and explicit JSON serialization round trips are left alone.
 
 ## Upgrading to v3
 
