@@ -230,9 +230,98 @@ export function first(input: unknown) {
   console.log(`✓ ${name} consumer`)
 }
 
+function checkAsyncJsx() {
+  const cwd = join(root, 'async-jsx')
+  mkdirSync(cwd)
+
+  const write = (file, contents) =>
+    writeFileSync(join(cwd, file), contents + '\n')
+
+  const configFile = 'oxlint.config.ts'
+  write('package.json', JSON.stringify({ private: true, type: 'module' }))
+
+  write(
+    'tsconfig.json',
+    JSON.stringify({
+      extends: '@fisch0920/config/tsconfig-react',
+      compilerOptions: { jsx: 'react-jsx', types: ['react'] },
+      include: ['*.tsx', '*.ts']
+    })
+  )
+
+  write(
+    'button.tsx',
+    `async function save() {
+  await Promise.resolve()
+}
+
+export const button = <button type='button' onClick={save}>Save</button>
+`
+  )
+
+  write(
+    'callback.ts',
+    `function register(callback: () => void) {
+  callback()
+}
+
+async function save() {
+  await Promise.resolve()
+}
+
+register(save)
+`
+  )
+
+  write(
+    'unused.ts',
+    `// oxlint-disable-next-line no-debugger
+export const value = 42`
+  )
+
+  write(
+    'serialization.ts',
+    `export const wireValue = JSON.parse(JSON.stringify({ empty: undefined })) as unknown`
+  )
+
+  const lint = (files, status) =>
+    JSON.parse(run(cwd, 'oxlint', ['--format', 'json', ...files], status))
+      .diagnostics
+
+  const misuse = (item) =>
+    item.code === 'typescript(no-misused-promises)' && item.severity === 'error'
+
+  write(configFile, "export { default } from '@fisch0920/config/oxlint'")
+  assert.ok(lint(['button.tsx'], 1).some(misuse))
+  assert.deepEqual(lint(['serialization.ts'], 0), [])
+
+  write(
+    configFile,
+    `import base from '@fisch0920/config/oxlint'
+import asyncJsx from '@fisch0920/config/oxlint-async-jsx'
+
+export default {
+  extends: [base, asyncJsx],
+  env: base.env,
+  ignorePatterns: base.ignorePatterns
+}`
+  )
+
+  assert.deepEqual(lint(['button.tsx'], 0), [])
+  assert.ok(lint(['callback.ts'], 1).some(misuse))
+
+  const warnings = lint(['unused.ts'], 0)
+  assert.equal(warnings.length, 1)
+  assert.equal(warnings[0].severity, 'warning')
+  assert.match(warnings[0].message, /unused.*disable/i)
+
+  console.log('✓ async JSX opt-in consumer')
+}
+
 try {
   install()
   for (const fixture of fixtures) check(fixture)
+  checkAsyncJsx()
 } finally {
   rmSync(root, { recursive: true, force: true })
 }
