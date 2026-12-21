@@ -40,6 +40,23 @@ Use `tsconfig-react` for React projects. Keep framework-specific options in your
 pnpm exec oxfmt --check && pnpm exec oxlint && pnpm exec tsc --noEmit
 ```
 
+### Allow async JSX handlers (opt-in)
+
+The default flags unused disable comments as warnings and leaves explicit JSON serialization round trips alone. To let async handlers pass directly to JSX attributes, extend the opt-in after the shared preset:
+
+```ts
+import base from '@fisch0920/config/oxlint'
+import asyncJsx from '@fisch0920/config/oxlint-async-jsx'
+
+export default {
+  extends: [base, asyncJsx],
+  env: base.env,
+  ignorePatterns: base.ignorePatterns
+}
+```
+
+Only the void-return check for JSX attributes is relaxed. The rule still checks non-JSX callbacks, and the app remains responsible for handling rejection in an async handler.
+
 ## Upgrading to v3
 
 Replace `oxlint-tsgolint` with `tsrs` and update the other peer tools together. Oxlint extends [Cloudflare's preset](https://github.com/cloudflare/oxlint-config) and uses `tsrs` for type-aware rules. Run `tsc` separately for compiler diagnostics.

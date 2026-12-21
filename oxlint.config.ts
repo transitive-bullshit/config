@@ -22,6 +22,7 @@ export default defineConfig({
     correctness: 'error'
   },
   options: {
+    reportUnusedDisableDirectives: 'warn',
     typeAware: true,
     typeCheck: false
   },
@@ -104,6 +105,7 @@ export default defineConfig({
     'unicorn/prefer-at': 'off',
     'unicorn/prefer-import-meta-properties': 'off',
     'unicorn/prefer-single-call': 'off',
+    'unicorn/prefer-structured-clone': 'off',
     'unicorn/prefer-string-raw': 'off',
     'unicorn/prefer-string-replace-all': 'off',
 

@@ -4,6 +4,7 @@ export default defineConfig({
   entry: {
     'oxfmt.config': 'oxfmt.config.ts',
     'oxlint.config': 'oxlint.config.ts',
+    'oxlint-async-jsx.config': 'oxlint-async-jsx.config.ts',
     'oxlint-plugin/index': 'oxlint-plugin/index.ts'
   },
   outDir: 'build',
