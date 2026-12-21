@@ -40,18 +40,6 @@ Use `tsconfig-react` for React projects. Keep framework-specific options in your
 pnpm exec oxfmt --check && pnpm exec oxlint && pnpm exec tsc --noEmit
 ```
 
-### Async JSX handlers
-
-The shared preset allows async JSX handlers by default. Handle rejected promises inside the handler: React does not await it. Oxlint still checks promise-returning callbacks passed to non-JSX APIs such as `forEach`.
-
-Unused lint-disable comments are warnings, and explicit JSON serialization round trips are left alone.
-
-## Upgrading to v3
-
-Replace `oxlint-tsgolint` with `tsrs` and update the other peer tools together. Oxlint extends [Cloudflare's preset](https://github.com/cloudflare/oxlint-config) and uses `tsrs` for type-aware rules. Run `tsc` separately for compiler diagnostics.
-
-Duplicate exports and imports from tests now fail linting. Test files, `playwright*.config.ts` and `scripts/test-*.ts` can still import test helpers. If you use `extends: [config]`, also set `env: config.env` and `ignorePatterns: config.ignorePatterns` on the root config.
-
 ## License
 
 MIT © [Travis Fischer](https://x.com/transitive_bs)
